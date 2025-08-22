@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tmux Cheat Sheet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .prefix-note {
+            background: #e2e8f0;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #cbd5e0;
+        }
+
+        .prefix-note strong {
+            color: #2b6cb0;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .section {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 25px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .section h2 {
+            color: #2d3748;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section h2::before {
+            content: "▶";
+            color: #4299e1;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        .section p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        th {
+            background: #4299e1;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .command {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            background: #1a202c;
+            color: #68d391;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-block;
+            min-width: fit-content;
+        }
+
+        .description {
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            background: #f7fafc;
+            padding: 20px;
+            text-align: center;
+            color: #718096;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>tmux Cheat Sheet</h1>
+            <p>Essential commands for terminal multiplexing</p>
+        </div>
+
+        <div class="prefix-note">
+            <strong>Prefix Key:</strong> <span class="command" id="current-prefix">Ctrl+b</span> 
+            <button id="change-prefix" style="margin-left: 15px; padding: 5px 10px; background: #4299e1; color: white; border: none; border-radius: 4px; cursor: pointer;">Change</button>
+            <span style="margin: 0 15px;">•</span>
+            Press prefix key, release, then press command key
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2>Session Management</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Command</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="command">tmux</span></td>
+                            <td class="description">Start a new tmux session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">tmux new -s &lt;name&gt;</span></td>
+                            <td class="description">Start a new session with specific name</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">tmux ls</span></td>
+                            <td class="description">List all active sessions</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">tmux attach -t &lt;name&gt;</span></td>
+                            <td class="description">Attach to a named session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + d</span></td>
+                            <td class="description">Detach from current session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + $</span></td>
+                            <td class="description">Rename current session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + (</span></td>
+                            <td class="description">Switch to previous session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + )</span></td>
+                            <td class="description">Switch to next session</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + s</span></td>
+                            <td class="description">List all sessions in interactive menu</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>Window Management</h2>
+                <p>Windows are like tabs in a terminal</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Command</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="command">Prefix + c</span></td>
+                            <td class="description">Create a new window</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + p</span></td>
+                            <td class="description">Navigate to previous window</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + n</span></td>
+                            <td class="description">Navigate to next window</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + &lt;number&gt;</span></td>
+                            <td class="description">Navigate to window by number (0, 1, 2...)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + w</span></td>
+                            <td class="description">List all windows in interactive menu</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + ,</span></td>
+                            <td class="description">Rename current window</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + &</span></td>
+                            <td class="description">Kill current window</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + f</span></td>
+                            <td class="description">Find window by name or content</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + l</span></td>
+                            <td class="description">Switch to last (previously) active window</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>Pane Management</h2>
+                <p>Split windows into multiple terminals</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Command</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="command">Prefix + "</span></td>
+                            <td class="description">Split pane horizontally (top/bottom)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + %</span></td>
+                            <td class="description">Split pane vertically (left/right)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + &lt;arrow&gt;</span></td>
+                            <td class="description">Navigate between panes with arrow keys</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + o</span></td>
+                            <td class="description">Cycle through panes</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + z</span></td>
+                            <td class="description">Toggle pane zoom (fullscreen)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + x</span></td>
+                            <td class="description">Kill current pane</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + {</span></td>
+                            <td class="description">Move pane to the left</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + }</span></td>
+                            <td class="description">Move pane to the right</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + Space</span></td>
+                            <td class="description">Cycle through pane layouts</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + Hold &lt;arrow&gt;</span></td>
+                            <td class="description">Resize pane in arrow direction</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + ;</span></td>
+                            <td class="description">Toggle focus to previously active pane</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + q</span></td>
+                            <td class="description">Display pane numbers (press number to switch)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>Copy Mode</h2>
+                <p>Scroll and copy text from terminal history</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Command</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="command">Prefix + [</span></td>
+                            <td class="description">Enter copy mode (scroll with arrows/PageUp/PageDown)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">q</span></td>
+                            <td class="description">Exit copy mode</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Space</span></td>
+                            <td class="description">Start text selection (in copy mode)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Enter</span></td>
+                            <td class="description">Copy selected text to tmux buffer</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + ]</span></td>
+                            <td class="description">Paste tmux buffer contents</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="troubleshooting">
+            <div class="section">
+                <h2>Troubleshooting</h2>
+                <p>When prefix key doesn't work</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Solution</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="command">Click with mouse</span></td>
+                            <td class="description">Click on pane to switch focus (requires mouse mode)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">set -g mouse on</span></td>
+                            <td class="description">Add to ~/.tmux.conf to enable mouse support</td>
+                        </tr>
+                        <tr>
+                            <td><span class="command">Prefix + Prefix + cmd</span></td>
+                            <td class="description">For nested sessions, press prefix twice</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Press <span class="command" id="footer-prefix">Prefix + ?</span> to see all available commands in tmux</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPrefix = 'Ctrl+b';
+        
+        function updatePrefix(newPrefix) {
+            currentPrefix = newPrefix;
+            document.getElementById('current-prefix').textContent = newPrefix;
+            
+            // Update all prefix commands in the table
+            const commands = document.querySelectorAll('.command');
+            commands.forEach(command => {
+                const text = command.textContent;
+                // Check if this is a prefix command (starts with "Prefix + " or contains " + " pattern)
+                if (text.startsWith('Prefix + ') || (text.includes(' + ') && !text.startsWith('tmux'))) {
+                    let commandPart;
+                    if (text.startsWith('Prefix + ')) {
+                        commandPart = text.substring(9); // Remove "Prefix + "
+                    } else {
+                        // Extract the command part after " + "
+                        const plusIndex = text.indexOf(' + ');
+                        commandPart = text.substring(plusIndex + 3);
+                    }
+                    command.textContent = `${newPrefix} + ${commandPart}`;
+                }
+            });
+            
+            // Update footer prefix
+            document.getElementById('footer-prefix').textContent = `${newPrefix} + ?`;
+            
+            // Save to localStorage
+            localStorage.setItem('tmux-prefix', newPrefix);
+        }
+        
+        function promptForPrefix() {
+            const newPrefix = prompt('Enter your tmux prefix key (e.g., Ctrl+a, Ctrl+b):', currentPrefix);
+            if (newPrefix && newPrefix.trim() !== '') {
+                updatePrefix(newPrefix.trim());
+            }
+        }
+        
+        // Load saved prefix on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedPrefix = localStorage.getItem('tmux-prefix');
+            if (savedPrefix) {
+                updatePrefix(savedPrefix);
+            } else {
+                // Even without saved prefix, update to show the default prefix instead of "Prefix"
+                updatePrefix(currentPrefix);
+            }
+            
+            // Add event listener to change button
+            document.getElementById('change-prefix').addEventListener('click', promptForPrefix);
+        });
+    </script>
+</body>
+</html>
